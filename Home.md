@@ -17,3 +17,5 @@ resource "scvmm_virtual_machine" "vm" {
   template_name = "TestVMTemplate"
   cloud_name    = "GSL Cloud"
 }
+
+https://github.com/nahmad23/snapshot_creation.wiki.git
