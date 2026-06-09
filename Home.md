@@ -1,6 +1,14 @@
-cat > vars/azure_vault.yml << 'EOF'
-vault_azure_subscription_id: "5193e1c6-532c-44a4-b11c-bbed58bcf177"
-vault_azure_tenant_id:        "cdad814b-1a7e-450e-be0d-55f3fd1a2c1d"
-vault_azure_client_id:        "297714dc-8f5d-4c8d-9b51-cc01f9f1f7d6"
-vault_azure_secret:           "gYd8Q~pJCJ.LIv1YKtwtuVey2Y4BOgubqdWdrc92"
-EOF
+git pull origin main
+remote: Enumerating objects: 28, done.
+remote: Counting objects: 100% (28/28), done.
+remote: Compressing objects: 100% (15/15), done.
+remote: Total 22 (delta 8), reused 20 (delta 6), pack-reused 0 (from 0)
+Unpacking objects: 100% (22/22), 10.80 KiB | 1.08 MiB/s, done.
+From https://github.com/nahmad23/snapshot_creation
+ * branch            main       -> FETCH_HEAD
+ + eae3c78...47007d4 main       -> origin/main  (forced update)
+Updating db824d5..47007d4
+error: Your local changes to the following files would be overwritten by merge:
+        vm_inventory.csv
+Please commit your changes or stash them before you merge.
+Aborting
