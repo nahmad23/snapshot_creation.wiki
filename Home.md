@@ -1,2 +1,10 @@
-PLAY [Load CSV inventory and gather credentials] ******************************************************************************
-ERROR! Decryption failed (no vault secrets were found that could decrypt) on /root/snapshot_creation-before-Azure/group_vars/all/vault.yml
+cat > group_vars/all/vault.yml << 'EOF'
+---
+vault_vcenter_username: "administrator@vsphere.local"
+vault_vcenter_password: "your_real_password_here"
+
+vault_azure_subscription_id: ""
+vault_azure_tenant_id:       ""
+vault_azure_client_id:       ""
+vault_azure_secret:          ""
+EOF
