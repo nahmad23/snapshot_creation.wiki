@@ -1,14 +1,8 @@
-git pull origin main
-remote: Enumerating objects: 28, done.
-remote: Counting objects: 100% (28/28), done.
-remote: Compressing objects: 100% (15/15), done.
-remote: Total 22 (delta 8), reused 20 (delta 6), pack-reused 0 (from 0)
-Unpacking objects: 100% (22/22), 10.80 KiB | 1.08 MiB/s, done.
-From https://github.com/nahmad23/snapshot_creation
- * branch            main       -> FETCH_HEAD
- + eae3c78...47007d4 main       -> origin/main  (forced update)
-Updating db824d5..47007d4
-error: Your local changes to the following files would be overwritten by merge:
-        vm_inventory.csv
-Please commit your changes or stash them before you merge.
-Aborting
+TASK [Generate snapshot name with timestamp] **********************************************************************************
+date: extra operand ‘%H:%M:%S’
+Try 'date --help' for more information.
+fatal: [localhost]: FAILED! => {"msg": "An unhandled exception occurred while running the lookup plugin 'pipe'. Error was a <class 'ansible.errors.AnsibleError'>, original message: lookup_plugin.pipe(date +%Y-%m-%d %H:%M:%S) returned 1. lookup_plugin.pipe(date +%Y-%m-%d %H:%M:%S) returned 1"}
+
+PLAY RECAP ********************************************************************************************************************
+localhost                  : ok=8    changed=1    unreachable=0    failed=1    skipped=8    rescued=0    ignored=0
+
