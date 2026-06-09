@@ -1,8 +1,5 @@
-TASK [Generate snapshot name with timestamp] **********************************************************************************
-date: extra operand ‘%H:%M:%S’
-Try 'date --help' for more information.
-fatal: [localhost]: FAILED! => {"msg": "An unhandled exception occurred while running the lookup plugin 'pipe'. Error was a <class 'ansible.errors.AnsibleError'>, original message: lookup_plugin.pipe(date +%Y-%m-%d %H:%M:%S) returned 1. lookup_plugin.pipe(date +%Y-%m-%d %H:%M:%S) returned 1"}
-
-PLAY RECAP ********************************************************************************************************************
-localhost                  : ok=8    changed=1    unreachable=0    failed=1    skipped=8    rescued=0    ignored=0
-
+root@uxus1sitbawx02:~/snapshot_creation-before-Azure# git pull origin main
+error: Pulling is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
