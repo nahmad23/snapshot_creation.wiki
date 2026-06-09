@@ -1,5 +1,3 @@
-root@uxus1sitbawx02:~/snapshot_creation-before-Azure# git pull origin main
-error: Pulling is not possible because you have unmerged files.
-hint: Fix them up in the work tree, and then use 'git add/rm <file>'
-hint: as appropriate to mark resolution and make a commit.
-fatal: Exiting because of an unresolved conflict.
+TASK [Create OS disk snapshot for each Azure VM] ******************************************************************************
+fatal: [localhost]: FAILED! => {"msg": "The task includes an option with an undefined variable. The error was: 'dict object' has no attribute 'storage_profile'. 'dict object' has no attribute 'storage_profile'\n\nThe error appears to be in '/root/snapshot_creation-before-Azure/tasks/snapshot_azure.yml': line 30, column 3, but may\nbe elsewhere in the file depending on the exact syntax problem.\n\nThe offending line appears to be:\n\n\n- name: Create OS disk snapshot for each Azure VM\n  ^ here\n"}
+...ignoring
