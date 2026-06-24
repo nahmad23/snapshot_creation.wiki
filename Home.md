@@ -1,22 +1,27 @@
-root@uxus1sitaans011:/data/ansible/snapshot/snapshot_azure# pip install msrestazure azure-mgmt-compute azure-mgmt-resource azure-identity azure-core azure-common
-error: externally-managed-environment
+TASK [Get Azure VM info (location and VM resource ID)] ************************************************************************
+[ERROR]: Task failed: Module failed: Failed to import the required Python library (azure.mgmt.managementgroups). Please install them by running: pip install -r requirements.txt. If the required library is installed, but Ansible is using the wrong Python interpreter, please consult the documentation on ansible_python_interpreter.
+Origin: /data/ansible/snapshot/snapshot_azure/tasks/snapshot_azure.yml:18:3
 
-× This environment is externally managed
-╰─> To install Python packages system-wide, try apt install
-    python3-xyz, where xyz is the package you are trying to
-    install.
+16 #   3. azure_rm_snapshot             → create snapshot from the OS disk
+17
+18 - name: Get Azure VM info (location and VM resource ID)
+     ^ column 3
 
-    If you wish to install a non-Debian-packaged Python package,
-    create a virtual environment using python3 -m venv path/to/venv.
-    Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make
-    sure you have python3-full installed.
+failed: [localhost] (item=ausscchf1con001) => {"ansible_loop_var": "item", "changed": false, "item": {"datacenter": "South Central US", "platform": "azure", "resource_group": "USSC-SHARED-INFRA-RG", "vcenter": "", "vm_name": "ausscchf1con001"}, "msg": "Failed to import the required Python library (azure.mgmt.managementgroups). Please install them by running: pip install -r requirements.txt. If the required library is installed, but Ansible is using the wrong Python interpreter, please consult the documentation on ansible_python_interpreter."}
+...ignoring
 
-    If you wish to install a non-Debian packaged Python application,
-    it may be easiest to use pipx install xyz, which will manage a
-    virtual environment for you. Make sure you have pipx installed.
+TASK [Get managed disks for each unique resource group] ***********************************************************************
+[ERROR]: Task failed: Module failed: Failed to import the required Python library (azure.mgmt.managementgroups). Please install them by running: pip install -r requirements.txt. If the required library is installed, but Ansible is using the wrong Python interpreter, please consult the documentation on ansible_python_interpreter.
+Origin: /data/ansible/snapshot/snapshot_azure/tasks/snapshot_azure.yml:32:3
 
-    See /usr/share/doc/python3.12/README.venv for more information.
+30   ignore_errors: true
+31
+32 - name: Get managed disks for each unique resource group
+     ^ column 3
 
-note: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.
-hint: See PEP 668 for the detailed specification.
-root@uxus1sitaans011:/data/ansible/snapshot/snapshot_azure#
+failed: [localhost] (item=USSC-SHARED-INFRA-RG) => {"ansible_loop_var": "item", "changed": false, "item": "USSC-SHARED-INFRA-RG", "msg": "Failed to import the required Python library (azure.mgmt.managementgroups). Please install them by running: pip install -r requirements.txt. If the required library is installed, but Ansible is using the wrong Python interpreter, please consult the documentation on ansible_python_interpreter."}
+...ignoring
+
+TASK [Build VM-ID-to-OS-disk-ID lookup map (lowercase keys to handle Azure mixed-case RG names)] ******************************
+skipping: [localhost]
+
