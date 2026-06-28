@@ -1,8 +1,19 @@
-apt update && apt install -y python3-venv python3-full
+root@uxus1sitaans011:/data/ansible/patching/Linux# cat linux_servers_patch.yml
+# ---------------------------------------------------------------------------
+# STEP 1 — Snashot_Creation ( Vmware )
+# ---------------------------------------------------------------------------
+- import_playbook: /data/ansible/snapshot/snapshot_vmware/create_snapshots.yml
+  tags: [snapshot_vmware]
 
-python3 -m venv --system-site-packages /data/ansible/snapshot/snapshot_azure/.venv
-source /data/ansible/snapshot/snapshot_azure/.venv/bin/activate
-pip install --upgrade pip
-pip install -r ~/.ansible/collections/ansible_collections/azure/azcollection/requirements.txt
+# ---------------------------------------------------------------------------
+# STEP 2 — Snashot_Creation ( Azure )
+# ---------------------------------------------------------------------------
+- import_playbook: /data/ansible/snapshot/snapshot_azure/create_snapshots.yml
+  tags: [snapshot_azure]
 
-/data/ansible/snapshot/snapshot_azure/.venv/bin/python -c "import azure.mgmt.managementgroups; print('ok')"
+
+# ---------------------------------------------------------------------------
+# STEP 3 — Full patch linux servers with Reboot
+# ---------------------------------------------------------------------------
+- import_playbook: /data/ansible/patching/Linux/patch-ubuntu.yml
+  tags: [Full-upgrade]
