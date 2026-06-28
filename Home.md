@@ -75,48 +75,6 @@
       ansible.builtin.set_fact:
         vcenter_hosts: "{{ vcenter_vms_all | map(attribute='vcenter') | unique | list | sort }}"
 
-    # -------------------------------------------------------------------------
-    # Install Azure Python SDK dependencies when Azure VMs are present
-    # -------------------------------------------------------------------------
-    - name: Find Azure collection requirements file
-      ansible.builtin.find:
-        paths:
-          - "{{ lookup('env', 'HOME') }}/.ansible/collections/ansible_collections/azure/azcollection"
-          - /usr/share/ansible/collections/ansible_collections/azure/azcollection
-          - /usr/lib/python3/dist-packages/ansible_collections/azure/azcollection
-        patterns: "requirements-azure.txt"
-        recurse: false
-      register: az_req_file
-      when: azure_vms | length > 0
-
-    - name: Install Azure Python SDK from collection requirements file
-      ansible.builtin.command:
-        cmd: >-
-          /usr/bin/python3 -m pip install --quiet --break-system-packages
-          -r {{ az_req_file.files[0].path }}
-      when:
-        - azure_vms | length > 0
-        - az_req_file.files | default([]) | length > 0
-      changed_when: true
-
-    - name: Install core Azure Python SDK packages (fallback if requirements file not found)
-      ansible.builtin.command:
-        cmd: >-
-          /usr/bin/python3 -m pip install --quiet --break-system-packages
-          msrestazure
-          "azure-mgmt-compute>=21.0.0"
-          "azure-mgmt-resource>=21.0.0"
-          "azure-mgmt-network>=19.0.0"
-          "azure-mgmt-storage>=19.0.0"
-          azure-mgmt-managementgroups
-          azure-common
-          azure-identity
-          azure-core
-      when:
-        - azure_vms | length > 0
-        - az_req_file.files | default([]) | length == 0
-      changed_when: true
-
     - name: Show platforms and counts detected in CSV
       ansible.builtin.debug:
         msg:
@@ -224,7 +182,49 @@
   hosts: localhost
   gather_facts: false
 
+  vars:
+    azure_venv: /opt/ansible-azure-venv
+
   tasks:
+    # -------------------------------------------------------------------------
+    # Provision an isolated virtualenv for the Azure Python SDK.
+    # Never uses --break-system-packages / system pip — that path aborts on
+    # Debian-managed packages (e.g. apt's `packaging`) and silently installs
+    # nothing. The venv has its own site-packages, so it can't collide.
+    # -------------------------------------------------------------------------
+    - name: Locate azure.azcollection's requirements.txt
+      ansible.builtin.find:
+        paths:
+          - "{{ lookup('env', 'HOME') }}/.ansible/collections/ansible_collections/azure/azcollection"
+          - /usr/share/ansible/collections/ansible_collections/azure/azcollection
+          - /usr/lib/python3/dist-packages/ansible_collections/azure/azcollection
+        patterns: "requirements.txt"
+        recurse: false
+      register: az_req_file
+      when: azure_vms | default([]) | length > 0
+
+    - name: Fail loudly if azure.azcollection's requirements.txt can't be found
+      ansible.builtin.fail:
+        msg: >-
+          Could not find azure.azcollection's requirements.txt under the searched paths.
+          Run: find / -path "*ansible_collections/azure/azcollection/requirements.txt" 2>/dev/null
+          and add the parent directory to the paths list in this task.
+      when:
+        - azure_vms | default([]) | length > 0
+        - az_req_file.files | default([]) | length == 0
+
+    - name: Install Azure Python SDK into a dedicated virtualenv
+      ansible.builtin.pip:
+        requirements: "{{ az_req_file.files[0].path }}"
+        virtualenv: "{{ azure_venv }}"
+        virtualenv_command: "python3 -m venv"
+      when: azure_vms | default([]) | length > 0
+
+    - name: Use the Azure virtualenv's Python for the rest of this play
+      ansible.builtin.set_fact:
+        ansible_python_interpreter: "{{ azure_venv }}/bin/python3"
+      when: azure_vms | default([]) | length > 0
+
     - name: Process Azure VM snapshots
       ansible.builtin.include_tasks: tasks/snapshot_azure.yml
       when: azure_vms | default([]) | length > 0
