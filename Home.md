@@ -1,27 +1,23 @@
-Found the real blocker — and it's not a missing package, it's a broken pip transaction. Look at the last line:
+TASK [Get Azure VM info (location and VM resource ID)] ******************************************************************************************************
+[ERROR]: Task failed: Module failed: Failed to import the required Python library (azure.mgmt.dns). Please install them by running: pip install -r requirements.txt. If the required library is installed, but Ansible is using the wrong Python interpreter, please consult the documentation on ansible_python_interpreter.
+Origin: /data/ansible/snapshot/snapshot_azure/tasks/snapshot_azure.yml:18:3
 
-```
-ERROR: Cannot uninstall packaging 24.0, RECORD file not found. Hint: The package was installed by debian.
-```
+16 #   3. azure_rm_snapshot             → create snapshot from the OS disk
+17
+18 - name: Get Azure VM info (location and VM resource ID)
+     ^ column 3
 
-pip resolved and downloaded everything correctly (you can see `azure-mgmt-dns` in the "Installing collected packages" list), but the whole transaction **aborted** when it tried to upgrade `packaging`, because that package was installed by Debian's `apt`, not by pip — pip has no metadata for it and refuses to touch it. Since pip aborts the entire batch on that failure, **nothing in the list actually got installed**, which is why `azure-mgmt-dns` is still missing. This will keep happening with `--break-system-packages` on this OS no matter how many times you retry.
+failed: [localhost] (item=aussczab1mon002) => {"ansible_loop_var": "item", "changed": false, "item": {"datacenter": "South Central US", "platform": "azure", "resource_group": "ussc-prod-sit-rg", "vcenter": "", "vm_name": "aussczab1mon002"}, "msg": "Failed to import the required Python library (azure.mgmt.dns). Please install them by running: pip install -r requirements.txt. If the required library is installed, but Ansible is using the wrong Python interpreter, please consult the documentation on ansible_python_interpreter."}
+...ignoring
 
-## Permanent fix: isolate Azure's dependencies in a venv (stops touching system/Debian packages entirely)
+TASK [Get managed disks for each unique resource group] *****************************************************************************************************
+[ERROR]: Task failed: Module failed: Failed to import the required Python library (azure.mgmt.dns). Please install them by running: pip install -r requirements.txt. If the required library is installed, but Ansible is using the wrong Python interpreter, please consult the documentation on ansible_python_interpreter.
+Origin: /data/ansible/snapshot/snapshot_azure/tasks/snapshot_azure.yml:32:3
 
-```bash
-python3 -m venv /opt/ansible-azure-venv
-/opt/ansible-azure-venv/bin/pip install --upgrade pip
-/opt/ansible-azure-venv/bin/pip install -r /root/.ansible/collections/ansible_collections/azure/azcollection/requirements.txt
-```
+30   ignore_errors: true
+31
+32 - name: Get managed disks for each unique resource group
+     ^ column 3
 
-A venv has its own isolated site-packages, so there's no Debian-managed `packaging` to collide with — this installs clean, every time, regardless of what's on the system Python.
-
-Then point Ansible at that venv's Python **only for the Azure project's `localhost`**, in `/data/ansible/snapshot/snapshot_azure/inventory.ini`:
-```ini
-[local]
-localhost ansible_connection=local ansible_python_interpreter=/opt/ansible-azure-venv/bin/python3
-```
-
-That's it — re-run the Azure snapshot play. This also makes the earlier playbook fix (correct `requirements.txt` filename, fail-loudly instead of partial fallback) actually reliable going forward, since the install step will run inside a venv that never hits this Debian conflict.
-
-This doesn't touch your VMware project's `inventory.ini` (it already pins its own `python3.12` interpreter) or your Linux patching project — fully isolated, no side effects.
+failed: [localhost] (item=ussc-prod-sit-rg) => {"ansible_loop_var": "item", "changed": false, "item": "ussc-prod-sit-rg", "msg": "Failed to import the required Python library (azure.mgmt.dns). Please install them by running: pip install -r requirements.txt. If the required library is installed, but Ansible is using the wrong Python interpreter, please consult the documentation on ansible_python_interpreter."}
+...ignoring
