@@ -1,11 +1,3 @@
-find / -path "*ansible_collections/azure/azcollection/requirements.txt" 2>/dev/null
-
-/usr/bin/python3 -m pip install --break-system-packages -r <path-from-step-1>
-
-
-root@uxus1sitaans011:/data/ansible# find / -path "*ansible_collections/azure/azcollection/requirements.txt" 2>/dev/null
-/root/.ansible/collections/ansible_collections/azure/azcollection/requirements.txt
-/usr/lib/python3/dist-packages/ansible_collections/azure/azcollection/requirements.txt
-root@uxus1sitaans011:/data/ansible#
-
-
+/usr/bin/python3 -m pip show azure-mgmt-dns
+/usr/bin/python3 -c "import azure.mgmt.dns; print(azure.mgmt.dns.__file__)"
+/usr/bin/python3 -m pip install --break-system-packages -r /root/.ansible/collections/ansible_collections/azure/azcollection/requirements.txt 2>&1 | tail -60
